@@ -1,13 +1,13 @@
 {
-  "id": "08b096a4-1321-478d-b483-4006de1bed35",
-  "createdAt": "2026-11-27T16:34:24.431Z",
+  "id": "0262dc6f-5a0d-45a4-9d74-a9971013a75b",
+  "createdAt": "2026-12-18T13:58:57.751Z",
   "runtimeVersion": "1.2",
   "launchAsset": {
-    "hash": "1wvk8b3YD57HwQ9H_igo1FiNg01BKuvwewPsawv_xEo",
-    "key": "entry-134029abbd836a6f8eb6a0c9dbb0f8ad",
+    "hash": "Ip6X3aPMZFZd9KCxBNUPI9E0H9dKx0-g-TV5LYhoMkM",
+    "key": "entry-a7a1dea5497991f07229cc384ec5ddf7",
     "contentType": "application/javascript",
     "fileExtension": ".hbc",
-    "url": "https://wilfredtinega.github.io/Upande-Post-Harvest/ota/android/1.2/_expo/static/js/android/entry-134029abbd836a6f8eb6a0c9dbb0f8ad.hbc"
+    "url": "https://wilfredtinega.github.io/Upande-Post-Harvest/ota/android/1.2/_expo/static/js/android/entry-a7a1dea5497991f07229cc384ec5ddf7.hbc"
   },
   "assets": [
     {
@@ -597,7 +597,7 @@
     "expoClient": {
       "name": "Upande Post Harvest",
       "slug": "post-harvest",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "orientation": "portrait",
       "icon": "./assets/images/icon.png",
       "scheme": "postharvest",
@@ -638,7 +638,7 @@
         "blockedPermissions": [
           "android.permission.RECORD_AUDIO"
         ],
-        "versionCode": 5201
+        "versionCode": 5202
       },
       "plugins": [
         "./plugins/withReleaseSigning",
@@ -712,7 +712,7 @@
       },
       "sdkVersion": "58.0.0"
     },
-    "appVersion": "1.2.1",
-    "publishedAt": "2026-11-27T16:34:24.443Z"
+    "appVersion": "1.2.2",
+    "publishedAt": "2026-12-18T13:58:57.780Z"
   }
 }
