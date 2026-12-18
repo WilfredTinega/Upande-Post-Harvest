@@ -30,6 +30,8 @@ const DEBOUNCE_MS = 300;
 const REFOCUS_DELAY_MS = 100;
 /** A plain-text scan (box label, OPL link) is complete once the scanner stops typing this long. */
 const SCAN_IDLE_MS = 150;
+/** A JSON label that never parses is complete once the scanner has been quiet this long. */
+const JSON_IDLE_MS = 400;
 /** Scanners type a character every few milliseconds; a person types far slower than this. */
 const SCANNER_MS_PER_CHAR = 50;
 
@@ -129,10 +131,19 @@ export const ScanField = forwardRef<ScanFieldHandle, Props>(function ScanField(
         try {
           JSON.parse(trimmed);
           fire(trimmed);
+          return;
         } catch {
           // partial buffer — keep accumulating
         }
       }
+      // A label the scanner could not type whole (an accented variety name breaks it) never
+      // parses: once the burst stops, hand it on rather than leave it in the field.
+      const jsonTypedAt = Date.now();
+      idleTimerRef.current = setTimeout(() => {
+        idleTimerRef.current = null;
+        const perChar = (jsonTypedAt - burstStartRef.current) / Math.max(trimmed.length - 1, 1);
+        if (perChar < SCANNER_MS_PER_CHAR) fire(trimmed);
+      }, JSON_IDLE_MS);
       return;
     }
     // Plain text typed at scanner speed: complete once the burst stops.

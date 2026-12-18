@@ -69,7 +69,13 @@
         "expo-network",
         "expo-router",
         "expo-splash-screen",
-        "expo-updates"
+        "expo-updates",
+        "expo-camera",
+        "expo-secure-store",
+        "expo-status-bar",
+        "react-native",
+        "react-native-screens",
+        "react-native-worklets"
       ]
     }
   }

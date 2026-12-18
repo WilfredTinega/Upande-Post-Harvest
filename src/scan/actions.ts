@@ -5,7 +5,7 @@ import { useFieldRejectsStore } from '@/src/stores/fieldRejectsStore';
 import { storage, StorageKeys } from '@/src/services/storage';
 import { bunchStems, useWalkInSaleStore, walkInBunch, walkInPrice } from '@/src/stores/walkInSaleStore';
 import { scanApi, type Employee, type FieldRejectLine, type WalkInSaleLine, type HarvestedBucket, type LoadingPlan, type OplInfo, type PlanReply, type ScanReply } from '@/src/services/scan-api';
-import { isBoxLabel, isOplUrl, parseBucketId, parseBunch, parseEmployee, parseGraderQr, parseTruck, type Bunch } from './parse';
+import { isBoxLabel, isOplUrl, parseBucketId, parseBunch, parseEmployee, parseGraderQr, parseTruck, salvageBunchId, type Bunch } from './parse';
 import { PROCESSES, type ProcessKey } from './processes';
 import { humanText, isRepeatNotice, REPEAT_NOTICE_MS, userMessage } from '@/src/services/user-message';
 import { useScanStore } from '@/src/stores/scanStore';
@@ -344,9 +344,13 @@ function receivingError(bucketId: string, msg: string, action: string): Outcome 
 // ── bunch actions ─────────────────────────────────────────────────────────
 
 /** Bunch JSON re-serialised after the mojibake fix, as the server expects. */
-function bunchPayload(code: string) {
+function bunchPayload(code: string): { bunch: Bunch; json: string } | null {
   const bunch = parseBunch(code);
-  return bunch ? { bunch, json: JSON.stringify(bunch) } : null;
+  if (bunch) return { bunch, json: JSON.stringify(bunch) };
+  // A label the scanner mangled (an accented variety name) still carries its bunch id: the
+  // server reads the variety, size and length from the label record.
+  const bunchId = salvageBunchId(code);
+  return bunchId ? { bunch: { bunch_id: bunchId, variety: bunchId }, json: JSON.stringify({ bunch_id: bunchId }) } : null;
 }
 
 // ── loading plan ──────────────────────────────────────────────────────────
@@ -657,14 +661,14 @@ export const ACTIONS: ActionDef[] = [
     requirements: ['grader'],
     // Bunches go out as fast as they are scanned once the grader is set; a grader badge
     // still waits its turn, so the bunches after it are graded by that grader.
-    parallel: (code, s) => !!s.grader && !parseGraderQr(code) && !!parseBunch(code),
+    parallel: (code, s) => !!s.grader && !parseGraderQr(code) && !!(parseBunch(code) || salvageBunchId(code)),
     prompt: (s) => (s.grader ? 'Scan a bunch QR' : 'Scan the grader QR'),
     handle: (code, s, update) =>
       run(async () => {
         // A grader badge sets the grader, and mid-session switches to that grader.
         const badge = parseGraderQr(code);
         if (!s.grader || badge) {
-          if (parseBunch(code)) return warn('Select or scan the grader first', 'That was a bunch QR');
+          if (parseBunch(code) || salvageBunchId(code)) return warn('Select or scan the grader first', 'That was a bunch QR');
           const id = badge ?? parseEmployee(code);
           if (!id) return warn('Invalid grader QR code');
           const emp = await scanApi.getEmployee(id);

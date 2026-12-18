@@ -51,6 +51,16 @@ export function parseBunch(raw: string): Bunch | null {
   return data as Bunch;
 }
 
+/**
+ * The bunch id from a bunch label the scanner mangled (it cannot type every accented variety
+ * name, which leaves the JSON unreadable). The server reads the rest from the label record.
+ */
+export function salvageBunchId(raw: string): string | null {
+  const text = fixMojibake(raw);
+  const m = text.match(/"bunch_id"\s*:\s*"([^"]+)"/) || text.match(/\b(BUNCH-\d+)\b/);
+  return m ? m[1].trim() || null : null;
+}
+
 /** Bucket id from a bucket QR. Accepts {"bucket_id": X} and the legacy {"X": "bucket"}. */
 export function parseBucketId(raw: string): string | null {
   const data = parseJson(raw);
